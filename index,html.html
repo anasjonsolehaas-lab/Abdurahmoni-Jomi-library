@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jomi School Library | Grades 1-11</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --accent: #4cc9f0;
+            --danger: #f72585;
+            --light: #f8f9fa;
+            --text: #2b2d42;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #eef2f7;
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* --- Header & Navigation --- */
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .grade-bar {
+            background: white;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            overflow-x: auto;
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .grade-link {
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: #f0f0f0;
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: 0.3s;
+            border: none;
+        }
+
+        .grade-link:hover, .grade-link.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* --- Main Content --- */
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .admin-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            display: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        /* --- Book Grid --- */
+        .book-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .book-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .book-card:hover { transform: translateY(-5px); }
+
+        .book-info { padding: 20px; flex-grow: 1; }
+        .book-info h3 { margin: 0 0 10px 0; color: var(--primary); font-size: 1.2em; }
+        .book-info p { margin: 5px 0; color: #6c757d; font-size: 0.9em; }
+
+        .grade-badge {
+            background: var(--accent);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.75em;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .action-area {
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-download {
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .btn-delete { background: var(--danger); color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; }
+
+        .empty-msg { text-align: center; grid-column: 1 / -1; padding: 50px; color: #999; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Abdurahmoni Jomi Library</h1>
+    <p>Knowledge for Grades 1 to 11</p>
+    <button onclick="loginAdmin()" id="adminBtn" style="background: rgba(255,255,255,0.2); border: 1px solid white; color: white; padding: 5px 15px; border-radius: 20px; cursor: pointer; margin-top: 10px;">Admin Access</button>
+</header>
+
+<div class="grade-bar" id="gradeBar">
+    <button class="grade-link active" onclick="setGrade('All')">All Books</button>
+    </div>
+
+<div class="container">
+    <div id="adminPanel" class="admin-section">
+        <h2 style="margin-top:0">Manage Library Resources</h2>
+        <div class="input-row">
+            <input type="text" id="bTitle" placeholder="Book Title">
+            <input type="text" id="bAuthor" placeholder="Author">
+            <select id="bGrade">
+                <option value="">Select Grade</option>
+                <script>for(let i=1; i<=11; i++) document.write(`<option value="${i}">Grade ${i}</option>`);</script>
+            </select>
+            <input type="text" id="bUrl" placeholder="PDF URL (Direct Link)">
+            <button onclick="saveBook()" style="background: var(--secondary); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold;">Add Book</button>
+        </div>
+    </div>
+
+    <div class="book-grid" id="bookDisplay">
+        </div>
+</div>
+
+<script>
+    const PIN = "1234";
+    let isLogged = false;
+    let selectedGrade = 'All';
+
+    // Local Storage setup
+    let library = JSON.parse(localStorage.getItem('jomi_school_db')) || [];
+
+    // Generate Grade Buttons
+    const gradeBar = document.getElementById('gradeBar');
+    for(let i=1; i<=11; i++) {
+        const btn = document.createElement('button');
+        btn.className = 'grade-link';
+        btn.innerText = `Grade ${i}`;
+        btn.onclick = () => setGrade(i.toString());
+        gradeBar.appendChild(btn);
+    }
+
+    function loginAdmin() {
+        if(!isLogged) {
+            if(prompt("Enter PIN Code:") === PIN) {
+                isLogged = true;
+                document.getElementById('adminPanel').style.display = 'block';
+                document.getElementById('adminBtn').innerText = 'Logout';
+                updateUI();
+            }
+        } else {
+            isLogged = false;
+            document.getElementById('adminPanel').style.display = 'none';
+            document.getElementById('adminBtn').innerText = 'Admin Access';
+            updateUI();
+        }
+    }
+
+    function setGrade(grade) {
+        selectedGrade = grade;
+        // Update button visual state
+        document.querySelectorAll('.grade-link').forEach(btn => {
+            btn.classList.toggle('active', btn.innerText.includes(grade) || (grade === 'All' && btn.innerText === 'All Books'));
+        });
+        updateUI();
+    }
+
+    function saveBook() {
+        const title = document.getElementById('bTitle').value;
+        const author = document.getElementById('bAuthor').value;
+        const grade = document.getElementById('bGrade').value;
+        const url = document.getElementById('bUrl').value;
+
+        if(title && author && grade && url) {
+            library.push({ id: Date.now(), title, author, grade, url });
+            localStorage.setItem('jomi_school_db', JSON.stringify(library));
+            updateUI();
+            // Clear inputs
+            document.querySelectorAll('.admin-section input, .admin-section select').forEach(el => el.value = '');
+        } else {
+            alert("Please fill all fields!");
+        }
+    }
+
+    function deleteBook(id) {
+        if(confirm("Permanently delete this book?")) {
+            library = library.filter(b => b.id !== id);
+            localStorage.setItem('jomi_school_db', JSON.stringify(library));
+            updateUI();
+        }
+    }
+
+    function updateUI() {
+        const display = document.getElementById('bookDisplay');
+        display.innerHTML = '';
+
+        const filtered = selectedGrade === 'All' ? library : library.filter(b => b.grade === selectedGrade);
+
+        if(filtered.length === 0) {
+            display.innerHTML = `<div class="empty-msg">No books found for this section yet.</div>`;
+            return;
+        }
+
+        filtered.forEach(book => {
+            const card = document.createElement('div');
+            card.className = 'book-card';
+            card.innerHTML = `
+                <div class="book-info">
+                    <span class="grade-badge">Grade ${book.grade}</span>
+                    <h3>${book.title}</h3>
+                    <p>By ${book.author}</p>
+                </div>
+                <div class="action-area">
+                    <a href="${book.url}" target="_blank" class="btn-download">View PDF</a>
+                    ${isLogged ? `<button class="btn-delete" onclick="deleteBook(${book.id})">Delete</button>` : ''}
+                </div>
+            `;
+            display.appendChild(card);
+        });
+    }
+
+    // Initial load
+    updateUI();
+</script>
+
+</body>
+</html>
